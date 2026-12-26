@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Track your income, expenses and financial progress.">
+    <title>Financial Overview | ExpenseTracker</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <nav class="navbar">
+        <h2>◈ ExpenseTracker</h2>
+
+        <div class="sidebar-menu">
+            <p class="menu-heading">MAIN MENU</p>
+
+            <a href="dashboard.html">◫ &nbsp; Dashboard</a>
+            <a href="transactions.html">⇄ &nbsp; Transactions</a>
+            <a href="add-transaction.html">＋ &nbsp; Add Transaction</a>
+
+            <p class="menu-heading">PREFERENCES</p>
+
+            <a href="financial-overview.html" class="active">
+                ◷ &nbsp; Financial Overview
+            </a>
+
+            <a href="profile.html">⚙ &nbsp; Account Settings</a>
+        </div>
+
+        <div class="sidebar-bottom">
+            <div class="profile-card">
+                <div class="profile-avatar">U</div>
+                <div>
+                    <h4>My Account</h4>
+                    <p>Personal Finance</p>
+                </div>
+            </div>
+
+            <button class="logout-btn" onclick="logout()">
+                ↪ &nbsp; Logout
+            </button>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="dashboard-container">
+
+        <header class="page-header">
+            <div>
+                <h1>Financial Overview</h1>
+                <p>Understand your spending habits and track financial progress.</p>
+            </div>
+
+            <a href="transactions.html" class="primary-btn">
+                View Transactions
+            </a>
+        </header>
+
+        <p id="overviewError" class="overview-error" hidden></p>
+
+        <!-- SUMMARY CARDS -->
+        <section class="summary-cards">
+
+            <div class="summary-card">
+                <h3>Total Income</h3>
+                <h2 id="overviewIncome">₹0.00</h2>
+                <p>Money received</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>Total Expenses</h3>
+                <h2 id="overviewExpenses">₹0.00</h2>
+                <p>Money spent</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>Current Balance</h3>
+                <h2 id="overviewBalance">₹0.00</h2>
+                <p>Income minus expenses</p>
+            </div>
+
+        </section>
+
+        <!-- CHARTS -->
+        <section class="overview-grid">
+
+            <div class="chart-card">
+                <div class="chart-heading">
+                    <div>
+                        <h2>Income vs Expenses</h2>
+                        <p>Monthly financial comparison</p>
+                    </div>
+                </div>
+
+                <div class="chart-wrapper">
+                    <canvas id="incomeExpenseChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-heading">
+                    <div>
+                        <h2>Expense Breakdown</h2>
+                        <p>Spending by category</p>
+                    </div>
+                </div>
+
+                <div class="chart-wrapper">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+
+                <p id="categoryEmpty" class="chart-empty" hidden>
+                    No expense records available yet.
+                </p>
+            </div>
+
+        </section>
+
+        <!-- FINANCIAL PROGRESS -->
+        <section class="chart-card progress-card">
+            <h2>Financial Progress</h2>
+            <p>Percentage of your income remaining after expenses.</p>
+
+            <div class="progress-info">
+                <span>Remaining balance</span>
+                <strong id="savingsPercentage">0%</strong>
+            </div>
+
+            <div class="progress-track">
+                <div id="savingsProgress" class="progress-fill"></div>
+            </div>
+
+            <p id="progressMessage">
+                Your financial progress will appear here.
+            </p>
+        </section>
+
+        <footer class="dashboard-footer">
+            ExpenseTracker © 2026 | Manage your money smartly.
+        </footer>
+
+    </main>
+
+    <!-- LIBRARIES AND SCRIPTS -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/financial-overview.js"></script>
+
+</body>
+</html>
