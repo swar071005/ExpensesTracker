@@ -14,7 +14,7 @@
 //   return response.json();
 // }
 
-const API_BASE_URL = "http://localhost:8080/api";
+const API_BASE_URL = "https://expensestracker-ss4i.onrender.com/api";
 
 // Get saved JWT token
 function getToken() {
