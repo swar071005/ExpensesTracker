@@ -1,0 +1,138 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Wallet | ExpenseTracker</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <h2>◈ ExpenseTracker</h2>
+
+        <div class="sidebar-menu">
+            <p class="menu-heading">MAIN MENU</p>
+            <a href="dashboard.html">◫ &nbsp; Dashboard</a>
+            <a href="transactions.html">⇄ &nbsp; Transactions</a>
+            <a href="add-transaction.html">＋ &nbsp; Add Transaction</a>
+            <a href="wallet.html" class="active">◈ &nbsp; My Wallet</a>
+
+            <p class="menu-heading">PREFERENCES</p>
+            <a href="financial-overview.html">◷ &nbsp; Financial Overview</a>
+            <a href="profile.html">⚙ &nbsp; Account Settings</a>
+        </div>
+
+        <div class="sidebar-bottom">
+            <div class="profile-card">
+                <div class="profile-avatar">U</div>
+                <div>
+                    <h4>My Account</h4>
+                    <p>Personal Finance</p>
+                </div>
+            </div>
+
+            <button class="logout-btn" onclick="logout()">
+                ↪ &nbsp; Logout
+            </button>
+        </div>
+    </nav>
+
+    <main class="dashboard-container">
+
+        <header class="page-header">
+            <div>
+                <h1>My Cashback Wallet</h1>
+                <p>Earn cashback on your expenses and redeem your rewards.</p>
+            </div>
+        </header>
+
+        <!-- Available Cashback -->
+        <section class="wallet-balance-card">
+            <p>Available Cashback Balance</p>
+            <h2 id="walletBalance">₹0.00</h2>
+            <p>Use your earned cashback whenever you reach the minimum redemption amount.</p>
+        </section>
+
+        <!-- Wallet Statistics -->
+        <section class="wallet-stats">
+
+            <div class="wallet-stat-card">
+                <p>Total Cashback Earned</p>
+                <h3 id="totalEarned">₹0.00</h3>
+            </div>
+
+            <div class="wallet-stat-card">
+                <p>Total Cashback Redeemed</p>
+                <h3 id="totalRedeemed">₹0.00</h3>
+            </div>
+
+        </section>
+
+        <!-- Redeem Cashback -->
+        <section class="dashboard-section">
+            <h2>Redeem Cashback</h2>
+            <p>Minimum redemption amount: ₹100</p>
+
+            <div class="wallet-redeem">
+                <input
+                    type="number"
+                    id="redeemAmount"
+                    placeholder="Enter amount"
+                    min="100"
+                    step="0.01"
+                >
+
+                <button id="redeemButton" type="button">
+                    Redeem Now
+                </button>
+            </div>
+
+            <p id="walletMessage" class="wallet-message"></p>
+        </section>
+
+        <!-- Cashback History -->
+        <section class="dashboard-section">
+            <h2>Cashback History</h2>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>Amount</th>
+                            <th>Description</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="walletHistory">
+                        <tr>
+                            <td colspan="4">Loading wallet history...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Cashback Rules -->
+        <section class="dashboard-section">
+            <h2>Cashback Rules</h2>
+
+            <div class="wallet-rules" id="walletRules">
+                <p>Loading cashback rules...</p>
+            </div>
+        </section>
+
+        <footer class="dashboard-footer">
+            ExpenseTracker © 2026 | Manage your money smartly.
+        </footer>
+
+    </main>
+
+    <script src="js/api.js"></script>
+    <script src="js/wallet.js"></script>
+
+</body>
+</html>
