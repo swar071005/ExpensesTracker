@@ -1,4 +1,3 @@
-
 package com.expensetracker.service;
 
 import com.expensetracker.dto.DashboardResponse;
@@ -8,24 +7,30 @@ import com.expensetracker.entity.Transaction;
 import com.expensetracker.entity.User;
 import com.expensetracker.repository.TransactionRepository;
 import com.expensetracker.repository.UserRepository;
-import com.expensetracker.dto.DashboardResponse;
-import java.math.BigDecimal;
+
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Objects;
 
 @Service
+@Transactional
 public class TransactionService {
 
     private final TransactionRepository transactionRepository;
     private final UserRepository userRepository;
+    private final CashbackService cashbackService;
 
     public TransactionService(
             TransactionRepository transactionRepository,
-            UserRepository userRepository) {
+            UserRepository userRepository,
+            CashbackService cashbackService) {
+
         this.transactionRepository = transactionRepository;
         this.userRepository = userRepository;
+        this.cashbackService = cashbackService;
     }
 
     // Add transaction
@@ -36,19 +41,14 @@ public class TransactionService {
                 .orElseThrow(() ->
                         new RuntimeException("User not found"));
 
+        String type = request.type().toUpperCase();
+
+        validateType(type);
+
         Transaction transaction = new Transaction();
 
         transaction.setTitle(request.title());
         transaction.setAmount(request.amount());
-
-        // Validate transaction type
-        String type = request.type().toUpperCase();
-
-        if (!type.equals("INCOME") && !type.equals("EXPENSE")) {
-            throw new IllegalArgumentException(
-                    "Transaction type must be INCOME or EXPENSE");
-        }
-
         transaction.setType(type);
         transaction.setCategory(request.category());
         transaction.setTransactionDate(request.transactionDate());
@@ -57,10 +57,14 @@ public class TransactionService {
 
         Transaction saved = transactionRepository.save(transaction);
 
+        // Credit cashback only for eligible expenses
+        cashbackService.earnCashback(saved);
+
         return mapToResponse(saved);
     }
 
     // Get all transactions of logged-in user
+    @Transactional(readOnly = true)
     public List<TransactionResponse> getTransactions(String email) {
 
         User user = userRepository.findByEmail(email)
@@ -87,72 +91,103 @@ public class TransactionService {
         );
     }
 
-// Update transaction belonging to logged-in user
-public TransactionResponse updateTransaction(
-        Long id, TransactionRequest request, String email) {
+    // Validate transaction type
+    private void validateType(String type) {
 
-    User user = userRepository.findByEmail(email)
-            .orElseThrow(() ->
-                    new RuntimeException("User not found"));
-
-    Transaction transaction = transactionRepository
-            .findByIdAndUser(id, user)
-            .orElseThrow(() ->
-                    new RuntimeException("Transaction not found"));
-
-    String type = request.type().toUpperCase();
-
-    if (!type.equals("INCOME") && !type.equals("EXPENSE")) {
-        throw new IllegalArgumentException(
-                "Transaction type must be INCOME or EXPENSE");
+        if (!type.equals("INCOME") && !type.equals("EXPENSE")) {
+            throw new IllegalArgumentException(
+                    "Transaction type must be INCOME or EXPENSE");
+        }
     }
 
-    transaction.setTitle(request.title());
-    transaction.setAmount(request.amount());
-    transaction.setType(type);
-    transaction.setCategory(request.category());
-    transaction.setTransactionDate(request.transactionDate());
-    transaction.setDescription(request.description());
+    // Update transaction belonging to logged-in user
+    public TransactionResponse updateTransaction(
+            Long id, TransactionRequest request, String email) {
 
-    Transaction updated = transactionRepository.save(transaction);
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new RuntimeException("User not found"));
 
-    return mapToResponse(updated);
-}
+        Transaction transaction = transactionRepository
+                .findByIdAndUser(id, user)
+                .orElseThrow(() ->
+                        new RuntimeException("Transaction not found"));
+
+        String type = request.type().toUpperCase();
+
+        validateType(type);
+
+        // Check whether cashback-related fields have changed
+        boolean cashbackBasisChanged =
+                !transaction.getType().equalsIgnoreCase(type)
+                || transaction.getAmount().compareTo(request.amount()) != 0
+                || !Objects.equals(
+                        transaction.getCategory(),
+                        request.category());
+
+        // Reverse old cashback before changing the transaction
+        if (cashbackBasisChanged) {
+            cashbackService.reverseCashback(transaction);
+        }
+
+        transaction.setTitle(request.title());
+        transaction.setAmount(request.amount());
+        transaction.setType(type);
+        transaction.setCategory(request.category());
+        transaction.setTransactionDate(request.transactionDate());
+        transaction.setDescription(request.description());
+
+        Transaction updated = transactionRepository.save(transaction);
+
+        // Calculate cashback again using updated values
+        if (cashbackBasisChanged) {
+            cashbackService.earnCashback(updated);
+        }
+
+        return mapToResponse(updated);
+    }
 
     // Delete transaction belonging to logged-in user
-public void deleteTransaction(Long id, String email) {
+    public void deleteTransaction(Long id, String email) {
 
-    User user = userRepository.findByEmail(email)
-            .orElseThrow(() ->
-                    new RuntimeException("User not found"));
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new RuntimeException("User not found"));
 
-    Transaction transaction = transactionRepository
-            .findByIdAndUser(id, user)
-            .orElseThrow(() ->
-                    new RuntimeException("Transaction not found"));
+        Transaction transaction = transactionRepository
+                .findByIdAndUser(id, user)
+                .orElseThrow(() ->
+                        new RuntimeException("Transaction not found"));
 
-    transactionRepository.delete(transaction);
-}
+        // Reverse cashback before deleting
+        cashbackService.reverseCashback(transaction);
 
-// Get dashboard summary
-public DashboardResponse getDashboardSummary(String email) {
+        // Preserve cashback history without transaction references
+        cashbackService.detachHistoryFromTransaction(transaction);
 
-    User user = userRepository.findByEmail(email)
-            .orElseThrow(() ->
-                    new RuntimeException("User not found"));
+        transactionRepository.delete(transaction);
+    }
 
-    BigDecimal totalIncome =
-            transactionRepository.sumAmountByUserAndType(user, "INCOME");
+    // Get dashboard summary
+    @Transactional(readOnly = true)
+    public DashboardResponse getDashboardSummary(String email) {
 
-    BigDecimal totalExpenses =
-            transactionRepository.sumAmountByUserAndType(user, "EXPENSE");
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new RuntimeException("User not found"));
 
-    BigDecimal balance = totalIncome.subtract(totalExpenses);
+        BigDecimal totalIncome =
+                transactionRepository.sumAmountByUserAndType(user, "INCOME");
 
-    return new DashboardResponse(
-            totalIncome,
-            totalExpenses,
-            balance
-    );
-}
+        BigDecimal totalExpenses =
+                transactionRepository.sumAmountByUserAndType(user, "EXPENSE");
+
+        BigDecimal balance = totalIncome.subtract(totalExpenses);
+
+        return new DashboardResponse(
+                totalIncome,
+                totalExpenses,
+                balance
+        );
+    }
 }
