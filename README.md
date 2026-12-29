@@ -184,6 +184,81 @@ Through this project, I gained practical experience in:
 - Application deployment using cloud hosting platforms.
 - Debugging and resolving deployment and connectivity issues.
 
+## Troubleshooting: Render 502 Bad Gateway
+
+The ExpenseTracker backend is deployed on Render using the Free Instance plan. Due to inactivity, Render may automatically spin down the backend service. When someone accesses the application again, the service needs time to restart.
+
+### Steps to Fix 502 Bad Gateway
+
+Follow these steps if the application displays `502 Bad Gateway` or `Failed to fetch`.
+
+**Step 1: Wait for the Backend to Wake Up**
+- Open the ExpenseTracker website.
+- Wait for 60–90 seconds.
+- Refresh the page.
+- Try logging in again.
+
+**Step 2: Check Render Logs**
+1. Open the [Render Dashboard](https://dashboard.render.com/web/srv-dcof9o4ipgvc73fa5g3g).
+2. Select the ExpenseTracker backend service.
+3. Navigate to **Logs**.
+4. Check for startup messages or errors.
+
+Look for messages such as:
+- `Starting ExpenseTrackerApplication`
+- `Started ExpenseTrackerApplication`
+- `ERROR`
+- `Exception`
+
+**Step 3: Check Render Events**
+1. Open the Render service dashboard.
+2. Navigate to **Events**.
+3. Check whether the service has stopped, restarted, or encountered a deployment failure.
+
+**Step 4: Manually Redeploy the Backend**
+
+If the backend is still unavailable:
+
+1. Open the Render Dashboard.
+2. Select the ExpenseTracker service.
+3. Click **Manual Deploy**.
+4. Select **Deploy latest commit**.
+5. Wait until the deployment status becomes **Live**.
+
+**Step 5: Test the Application**
+1. Open the ExpenseTracker frontend.
+2. Log in using your account.
+3. Open the Wallet page.
+4. Verify that the dashboard, wallet balance, and transaction history load correctly.
+
+### Understanding Common Errors
+
+| Error | Meaning | What to Do |
+|---|---|---|
+| 502 Bad Gateway | Backend is unavailable | Wait and check Render logs |
+| 403 Forbidden | Authentication required or access denied | Log in through the frontend |
+| Failed to fetch | Frontend could not communicate with backend | Check backend availability |
+| 500 Internal Server Error | Backend encountered an application error | Inspect Render logs |
+
+### Important Notes
+
+- Render Free instances can spin down after inactivity.
+- Initial requests after inactivity may take 50 seconds or more.
+- A successful deployment does not always mean the application is currently responding.
+- Do not modify database credentials, Dockerfile, or JWT configuration without identifying the actual cause.
+- Manual deployment should be used when waiting and checking the service does not resolve the issue.
+
+### Useful Links
+
+- **Live Application:** https://swar071005.github.io/ExpensesTracker/
+- **Backend API:** https://expensestracker-ss4i.onrender.com
+- **Render Dashboard:** https://dashboard.render.com/web/srv-dcof9o4ipgvc73fa5g3g
+- **GitHub Repository:** https://github.com/swar071005/ExpensesTracker
+
+---
+
+**Note:** This troubleshooting guide is based on the Render Free Instance deployment configuration of ExpenseTracker.
+
 ## Future Enhancements
 
 - Expense category-wise analytics.
